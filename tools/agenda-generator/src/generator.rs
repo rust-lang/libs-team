@@ -161,8 +161,7 @@ impl Generator {
     pub fn libs_agenda(mut self) -> Result<String> {
         writeln!(
             &mut self.agenda,
-            r###"\
----
+            r###"---
 title: Libs Meeting {date}
 tags: ["Libs Meetings", "Minutes"]
 ---
