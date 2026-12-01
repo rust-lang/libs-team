@@ -239,6 +239,10 @@ tags: ["Libs Meetings", "Minutes"]
         GithubQuery::new("Nominated")
             .labels(&["I-libs-nominated"])
             .labels(&["T-libs", "I-needs-decision"])
+            .repos(REPOS_ALL)
+            .write(&mut *self)?;
+
+        GithubQuery::new("Waiting on Team")
             .labels(&["S-waiting-on-t-libs"])
             .repos(REPOS_ALL)
             .write(&mut *self)?;
