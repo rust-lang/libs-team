@@ -239,12 +239,18 @@ tags: ["Libs Meetings", "Minutes"]
         GithubQuery::new("Nominated")
             .labels(&["I-libs-nominated"])
             .labels(&["T-libs", "I-needs-decision"])
+            .exclude_labels(&["meta"])
             .repos(REPOS_ALL)
             .write(&mut *self)?;
 
         GithubQuery::new("Waiting on Team")
             .labels(&["S-waiting-on-t-libs"])
             .repos(REPOS_ALL)
+            .write(&mut *self)?;
+
+        GithubQuery::new("Meta-nominated")
+            .labels(&["I-libs-nominated", "meta"])
+            .repos(&["rust-lang/libs-team"])
             .write(&mut *self)?;
 
         GithubQuery::new("Radar")
@@ -500,7 +506,7 @@ tags: ["Libs Meetings", "Minutes"]
         Ok(())
     }
 
-    fn dedup(&mut self, issues: Vec<Issue>) -> impl Iterator<Item = Issue> + '_ {
+    fn dedup(&mut self, issues: impl Iterator<Item = Issue>) -> impl Iterator<Item = Issue> {
         issues
             .into_iter()
             .filter(move |issue| self.seen.insert(issue.html_url.clone()))
@@ -657,16 +663,17 @@ impl GithubQuery {
                     endpoint += sort.api_str();
                 }
 
-                let issues = github_api(&endpoint)?;
-                let issues = generator.dedup(issues);
+                let issues: Vec<Issue> = github_api(&endpoint)?;
 
-                let issues = issues.filter(|issue| {
+                let issues = issues.into_iter().filter(|issue| {
                     !self.excluded_labels.iter().any(|labels| {
                         labels
                             .iter()
                             .all(|&label| issue.labels.iter().any(|x| x == label))
                     })
                 });
+                let issues = generator.dedup(issues);
+
                 let issues = issues.filter(|i| !self.to_skip.contains(&i.html_url));
 
                 let mut issues: Vec<_> = issues.collect();
