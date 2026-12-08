@@ -11,7 +11,7 @@ use color_eyre::eyre::{Result, WrapErr};
 use color_eyre::{Section, SectionExt};
 use itertools::Itertools;
 use rand::seq::SliceRandom;
-use rand::thread_rng;
+use rand::rng;
 use reqwest::header::{AUTHORIZATION, USER_AGENT};
 use serde::Deserialize;
 use serde::de::{DeserializeOwned, Deserializer};
@@ -705,7 +705,7 @@ impl GithubQuery {
                 //)?;
 
                 if self.shuffle {
-                    issues.shuffle(&mut thread_rng());
+                    issues.shuffle(&mut rng());
                 }
 
                 if let Some(count) = self.count {
